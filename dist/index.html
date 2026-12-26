@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnimX | Anime Streetwear & Collectibles</title>
+<link rel="stylesheet" href="style.css">
+<header>
+ <button id="menu" data-action="menu" aria-label="Menu"></button>
+ <a class="logo" href="./" aria-label="AnimX home">Anim<span>X</span></a>
+ <nav></nav>
+ <div class="tools">
+  <button id="search" data-action="search" aria-label="Search"></button>
+  <button id="heart" data-action="wishlist" aria-label="Wishlist"></button>
+  <button id="bag" data-action="cart" aria-label="Shopping bag"></button>
+ </div>
+</header>
+<main>
+ <section class="hero">
+  <div class="tag"><i></i> ANIME MERCH STORE</div>
+  <h1>WEAR YOUR<br><span>FANDOM.</span></h1>
+  <p>Anime streetwear, figures & collectibles.</p>
+  <button class="primary" data-action="shop">Shop Now</button>
+ </section>
+ <section id="catalog">
+  <div class="row"><h2 id="title"></h2><button id="all" data-action="shop">View All</button>
+   <select aria-label="Sort products" hidden><option>Featured</option><option>Price low to high</option><option>Price high to low</option></select>
+  </div>
+  <div id="grid"></div>
+ </section>
+</main>
+<footer>AnimX &nbsp; / &nbsp; Demo storefront · Sample products and pricing</footer>
+<dialog aria-label="Shop AnimX"><button class="close" data-action="close" aria-label="Close"></button><div id="content"></div></dialog>
+<script src="store.js"></script>
+</html>
