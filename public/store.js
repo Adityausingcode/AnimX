@@ -1,5 +1,6 @@
 const $=s=>document.querySelector(s)
 const icons={
+ account:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21v-1a8 6 0 0 1 16 0v1',
  menu:'M3 5h18M3 12h18M3 19h18',
  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
  bag:'M4 7h16l1 14H3L4 7M8 9V6a4 4 0 0 1 8 0v3',
@@ -53,7 +54,7 @@ function rows(list){
  return list.map(i=>`<button class="line" data-action="product" data-i="${i}">${photo(i)}<span>${products[i][0]}<small>${price(products[i][1])}</small></span></button>`).join('')||'<p>No matching products.</p>'
 }
 const action=(a,t)=>'<button class="primary" data-action="'+a+'">'+t+'</button>'
-function bag(review=false){
+function bag(review=null){
  if(!cart.length)return show('Your bag','<p>Your bag is empty.</p>'+action('shop','Shop All'))
  let total=0
  const lines=cart.map(({i,q,size},j)=>{
@@ -61,7 +62,7 @@ function bag(review=false){
  total+=q*p
  return `<div class="line">${photo(i)}<div>${name}<small>${size?size+' · ':''}${q} × ${price(p)}</small>${review?'':`<div class="qty" data-i="${j}"><button data-action="minus" aria-label="Decrease quantity">−</button>${q}<button data-action="plus" aria-label="Increase quantity">+</button><button data-action="remove" aria-label="Remove item">${icon('close')}</button></div>`}</div></div>`
  }).join('')
- show(review?'Demo checkout':'Your bag',lines+'<p class="row">Total <b>'+price(total)+'</b></p>'+(review?'<p>This is a preview. No payment or shipment will be made.</p><button data-action="cart">Edit bag</button>'+action('finish','Place demo order'):action('checkout','Checkout')))
+ show(review?'Checkout':'Your bag',lines+'<p class="row">Total <b>'+price(total)+'</b></p>'+(review?'<button data-action="cart">Edit bag</button>'+delivery(review):action('checkout','Checkout')))
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-action]')
@@ -95,8 +96,82 @@ document.addEventListener('click',e=>{
  if(!cart[i].q||a==='remove')cart.splice(i,1)
  render();bag();break
  case 'cart':bag();break
- case 'checkout':bag(true);break
- case 'finish':cart=[];render();show('Demo complete','<p>No order was submitted and no payment was taken.</p>'+action('shop','Continue shopping'));break
+ case 'checkout':portal(true);break
+ case 'account':portal(false);break
+ case 'verify':verify(b.dataset.id);break
  }
 })
 render()
+async function request(path,data){
+ const res=await fetch('/api/'+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+ if(res.status===401)return null
+ const value=await res.json()
+ if(!res.ok)throw Error(value.error)
+ return value
+}
+function login(next){
+ show('Sign in to AnimX','<p>Use your ChatGPT account to check out and view your orders.</p><a class="primary" target="_top" href="/signin-with-chatgpt?return_to='+encodeURIComponent(next)+'">Continue with ChatGPT</a>')
+}
+function issue(){
+ show('Service unavailable','<p>We couldn’t load your account. If you just paid, check your orders again before retrying.</p>'+action('account','My orders'))
+}
+async function portal(checkout){
+ show('AnimX','<p>Loading account…</p>')
+ try{
+  const user=await request('me')
+  if(!modal.open)return
+  if(!user)return login(checkout?'/?checkout=1':'/?account=1')
+  if(checkout)return bag(user.payment)
+  const list=user.orders.map(o=>{
+   const lines=JSON.parse(o.items).map(x=>x.q+' × '+x.name+' '+x.size).join('<br>')
+   return `<section class="order"><b>#${o.id.slice(0,8)} · ${price(o.amount/100)}</b><small>${new Date(o.created).toLocaleDateString('en-IN')} · ${o.mode==='test'?'Test · ':''}${o.state}</small>${lines}${o.state==='pending'?'<p><button data-action="verify" data-id="'+o.id+'">Check payment</button></p>':''}</section>`
+  }).join('')
+  show('My account','<div class="profile">'+icon('account')+'<b id="email"></b></div><a target="_top" href="/signout-with-chatgpt?return_to=%2F">Sign out</a><h4>Recent orders</h4>'+(list||'<p>No orders yet.</p>')+action('shop','Shop all'))
+  $('#email').textContent=user.email
+ }catch{issue()}
+}
+function delivery(mode){
+ if(mode==='off')return '<p class="notice">Razorpay checkout is not yet available. Your bag is saved on this device.</p>'+action('shop','Continue shopping')
+ return `<form id="delivery"><h4>Delivery in India</h4>
+ <label>Full name<input name="name" autocomplete="name" required maxlength="100"></label>
+ <label>Mobile number<input name="phone" autocomplete="tel-national" inputmode="numeric" pattern="[6-9][0-9]{9}" placeholder="10 digits" required></label>
+ <label>Street address<input name="address" autocomplete="street-address" maxlength="200" required></label>
+ <label>City<input name="city" autocomplete="address-level2" maxlength="90" required></label>
+ <label>State<input name="state" autocomplete="address-level1" maxlength="90" required></label>
+ <label>PIN code<input name="pin" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{6}" required></label>
+ <p class="notice">${mode==='test'?'Test mode · Use fictional delivery details. No real charge or shipment.':'Complete payment on Razorpay. Shipping is included.'}</p>
+ <div role="alert"></div><button class="primary">${mode==='test'?'Test payment':'Pay'} with Razorpay</button></form>`
+}
+document.addEventListener('submit',async e=>{
+ e.preventDefault()
+ const form=e.target,button=form.querySelector('button')
+ if(button.disabled)return
+ button.disabled=true
+ try{
+  const result=await request('orders',{cart,shipping:Object.fromEntries(new FormData(form))})
+  if(!result)return login('/?checkout=1')
+  localStorage.setItem('animx-order-'+result.id,JSON.stringify(cart))
+  location.assign(result.url)
+ }catch(err){
+  form.querySelector('[role=alert]').textContent=err.message||'Please check your order history.'
+  button.disabled=false
+ }
+})
+async function verify(id){
+ show('Checking payment','<p>Contacting the store…</p>')
+ try{
+  const result=await request('check',{id})
+  if(!result)return login('/?order='+encodeURIComponent(id))
+  if(result.state==='paid'){
+   const key='animx-order-'+id
+   if(localStorage.getItem(key)===JSON.stringify(cart)){cart=[];render()}
+   localStorage.removeItem(key)
+  }
+  show('Payment '+result.state,(result.url?'<p>Payment has not been confirmed. If you already paid, check again in a moment.</p><a class="primary" id="resume">Resume payment</a>':'')+action('account','My orders'))
+  if(result.url)$('#resume').href=result.url
+ }catch{issue()}
+}
+const params=new URLSearchParams(location.search)
+if(params.has('order'))verify(params.get('order'))
+else if(params.has('account')||params.has('checkout'))portal(params.has('checkout'))
+if(location.search)history.replaceState({},'','/')

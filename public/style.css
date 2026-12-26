@@ -76,4 +76,14 @@ h1{font-size:8vw}.hero .primary{margin-top:24px}
 h1,h2{font-family:Display,Arial,sans-serif;font-weight:900;letter-spacing:0;transform:skew(-9deg) scaleX(.88);-webkit-text-stroke:0}
 .logo{font-weight:900;-webkit-text-stroke:0;letter-spacing:-2px}
 .hero{overflow:hidden}
+dialog a{color:var(--purple);font-weight:bold;display:inline-block}
+dialog a.primary{text-align:center;text-decoration:none}
+.profile,.notice{padding:16px;background:#f3eeff;border-radius:10px;margin-bottom:12px}
+.profile{display:flex;gap:10px;align-items:center;overflow-wrap:anywhere}
+.order{border-top:1px solid #ddd;padding:14px 0;line-height:1.4}
+label{display:block;margin-top:12px;font-size:15px}
+label input{margin-top:5px;font-size:16px}
+[role=alert]{color:#a32020}
+button:disabled{opacity:.6;cursor:wait}
+@media(max-width:380px){.tools{gap:11px}.logo{font-size:25px}#menu{margin-right:8px}}
 @media(max-width:640px){h1{font-size:min(13vw,68px)}}
