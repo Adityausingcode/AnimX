@@ -29,7 +29,7 @@ h1 span{color:#954aff}
 #catalog{padding:44px var(--pad) 70px;min-height:65vh}
 h2{font-size:clamp(32px,2.9vw,60px);text-transform:uppercase;line-height:1.1}
 h2 i{height:.8em;width:27px;margin-right:14px;background:repeating-linear-gradient(90deg,var(--purple) 0 6px,transparent 6px 10px);transform:skew(-14deg)}
-#all{text-decoration:underline;text-underline-offset:5px;font-size:.94rem}
+#all{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:5px;font-size:.94rem}
 select{appearance:none;border:1px solid #ddd;padding:9px 32px 9px 12px;border-radius:7px;font-size:.9rem;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M3 6l5 5 5-5' stroke='black' fill='none'/%3E%3C/svg%3E") no-repeat right 9px center}
 #grid{display:grid;grid-template-columns:repeat(4,1fr);gap:34px 1.7vw;margin-top:25px}
 article{position:relative}

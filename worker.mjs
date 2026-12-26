@@ -86,11 +86,14 @@ export default {async fetch(req,env){
  if(u.pathname.startsWith('/api/')){
   try{return await api(req,u,env)}catch{return fail('Service unavailable. Check your order history before retrying.',503)}
  }
- const key=u.pathname==='/'?'/index.html':u.pathname
+ if(u.pathname==='/index.html')return Response.redirect(u.origin+'/'+u.search,301)
+ const key=u.pathname==='/'?'/index.html':u.pathname==='/shop'?'/shop.html':u.pathname
+ if(u.pathname==='/shop.html')return Response.redirect(u.origin+'/shop',301)
  if(!Object.hasOwn(files,key))return new Response('Not found',{status:404})
  const ext=key.split('.').pop()
- const mime={html:'text/html',png:'image/png',css:'text/css',js:'text/javascript'}[ext]
+ const mime={html:'text/html',png:'image/png',css:'text/css',js:'text/javascript',xml:'application/xml',txt:'text/plain'}[ext]
  return new Response(ext==='png'?Uint8Array.from(atob(files[key]),c=>c.charCodeAt(0)):files[key],{headers:{
+ ...(ext==='html'&&['order','account','checkout'].some(k=>u.searchParams.has(k))?{'X-Robots-Tag':'noindex'}:{}),
  'Content-Type':mime+'; charset=utf-8','Cache-Control':ext==='png'?'private,max-age=86400':'no-cache','Referrer-Policy':'no-referrer'
  }})
 }}

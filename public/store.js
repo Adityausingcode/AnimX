@@ -23,6 +23,7 @@ const products=[
 ]
 const ids=products.map((_,i)=>i), modal=$('dialog'),sort=$('select')
 let saved=JSON.parse(localStorage.getItem('animx-saved')||'[]'),cart=JSON.parse(localStorage.getItem('animx-bag')||'[]'),category=-1
+if(location.pathname==='/shop')category=0
 const price=n=>'₹'+n.toLocaleString('en-IN')
 const photo=i=>'<span class="photo" style="background-position:'+(i%3*49.5+.5)+'% '+(Math.floor(i/3)*49.5+.5)+'%"></span>'
 const menu=cats.map((c,i)=>'<button data-action="category" data-i="'+i+'">'+c+'</button>')
